@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 
 use crate::client::Client;
@@ -28,7 +28,7 @@ pub struct Project {
     /// Whether the sound and vibration of notifications are disabled.
     pub notifications_silent: bool,
     /// When the project was created.
-    pub created_at: DateTime<Utc>,
+    pub created_at: Timestamp,
 }
 
 /// The parameters to create a project.

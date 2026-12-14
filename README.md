@@ -125,7 +125,7 @@ let n = NotificationCreateParams::new("Hello world!")
 
     // optional, use this option only if you need to create scheduled notifications (max 5 days)
     // see https://pushpad.xyz/docs/schedule_notifications
-    .send_at(send_at) // let send_at = Utc.with_ymd_and_hms(2022, 12, 25, 0, 0, 0).unwrap();
+    .send_at(send_at) // let send_at: Timestamp = "2022-12-25T00:00:00Z".parse().unwrap();
 
     // optional, add the notification to custom categories for stats aggregation
     // see https://pushpad.xyz/docs/monitoring
@@ -257,9 +257,9 @@ let notifications = client
 You can create scheduled notifications that will be sent in the future:
 
 ```rust
-use pushpad::chrono::{TimeDelta, Utc};
+use pushpad::jiff::{SignedDuration, Timestamp};
 
-let send_at = Utc::now() + TimeDelta::seconds(60);
+let send_at = Timestamp::now() + SignedDuration::from_secs(60);
 
 let scheduled = client
     .notifications()

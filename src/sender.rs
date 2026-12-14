@@ -1,6 +1,6 @@
 use std::fmt;
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 
 use crate::client::Client;
@@ -25,7 +25,7 @@ pub struct Sender {
     /// The VAPID public key associated with the subscriptions (PEM).
     pub vapid_public_key: String,
     /// When the sender was created.
-    pub created_at: DateTime<Utc>,
+    pub created_at: Timestamp,
 }
 
 impl fmt::Debug for Sender {

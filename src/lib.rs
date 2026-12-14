@@ -74,8 +74,8 @@ pub use subscription::{
     SubscriptionUpdateParams, Subscriptions,
 };
 
-/// Re-export of [`chrono`], used for dates and times (e.g. [`NotificationCreateParams::send_at`]).
-pub use chrono;
+/// Re-export of [`jiff`], used for dates and times (e.g. [`NotificationCreateParams::send_at`]).
+pub use jiff;
 /// Re-export of [`reqwest`], the HTTP client used by this library
 /// (e.g. to configure a custom client with [`ClientBuilder::http_client`]).
 pub use reqwest;

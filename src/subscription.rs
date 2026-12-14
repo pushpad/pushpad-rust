@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 
 use crate::client::Client;
@@ -25,9 +25,9 @@ pub struct Subscription {
     #[serde(default)]
     pub tags: Vec<String>,
     /// The last time that a notification sent to this subscription was clicked.
-    pub last_click_at: Option<DateTime<Utc>>,
+    pub last_click_at: Option<Timestamp>,
     /// When the subscription was created.
-    pub created_at: DateTime<Utc>,
+    pub created_at: Timestamp,
 }
 
 /// The parameters to create (import) a subscription.

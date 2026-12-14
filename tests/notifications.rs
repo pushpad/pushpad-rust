@@ -1,7 +1,5 @@
 mod common;
 
-use chrono::TimeZone;
-use chrono::Utc;
 use common::*;
 use pushpad::{
     Error, Notification, NotificationAction, NotificationCreateParams, NotificationListParams,
@@ -124,7 +122,7 @@ async fn create_sends_all_the_fields() {
             NotificationAction::new("My Button 2"),
         ])
         .starred(true)
-        .send_at(Utc.with_ymd_and_hms(2026, 12, 25, 0, 0, 0).unwrap())
+        .send_at(time("2026-12-25T00:00:00Z"))
         .custom_metrics(["examples", "another_metric"])
         .uids(["user1", "user2"])
         .tags(["tag1 && tag2", "tag3"]);

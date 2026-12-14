@@ -1,7 +1,7 @@
 //! Shared helpers for the integration tests: a mock Pushpad API server and fixtures.
 #![allow(dead_code)]
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use pushpad::Client;
 use serde_json::{Value, json};
 use wiremock::matchers::{body_json, header, method, path};
@@ -99,7 +99,7 @@ impl Match for EmptyBody {
     }
 }
 
-pub fn time(value: &str) -> DateTime<Utc> {
+pub fn time(value: &str) -> Timestamp {
     value.parse().unwrap()
 }
 

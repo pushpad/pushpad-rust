@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 
 use crate::client::Client;
@@ -45,7 +45,7 @@ pub struct Notification {
     /// Whether the notification is bookmarked in the Pushpad dashboard.
     pub starred: bool,
     /// The time when the notification will be sent, for scheduled notifications.
-    pub send_at: Option<DateTime<Utc>>,
+    pub send_at: Option<Timestamp>,
     /// The custom metrics used to aggregate the stats of the notification.
     #[serde(default)]
     pub custom_metrics: Vec<String>,
@@ -54,7 +54,7 @@ pub struct Notification {
     /// The tags targeted by the notification (`None` means no filter on tags).
     pub tags: Option<Vec<String>>,
     /// When the notification was created.
-    pub created_at: DateTime<Utc>,
+    pub created_at: Timestamp,
     /// The number of notifications that were sent successfully.
     #[serde(default)]
     pub successfully_sent_count: u64,
@@ -172,7 +172,7 @@ pub struct NotificationCreateParams {
     pub starred: Option<bool>,
     /// Send the notification at this time, instead of immediately (scheduled notification).
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub send_at: Option<DateTime<Utc>>,
+    pub send_at: Option<Timestamp>,
     /// Add the notification to these custom categories for stats aggregation (up to 3).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub custom_metrics: Option<Vec<String>>,
@@ -217,7 +217,7 @@ impl NotificationCreateParams {
         /// Bookmarks the notification in the Pushpad dashboard.
         value starred: bool;
         /// Schedules the notification to be sent at the given time (max 5 days in the future).
-        value send_at: DateTime<Utc>;
+        value send_at: Timestamp;
         /// Adds the notification to custom categories for stats aggregation (up to 3 metrics).
         strings custom_metrics;
         /// Sends the notification only to these user IDs.
@@ -258,7 +258,7 @@ pub struct NotificationCreateResponse {
     /// The time when the notification will be sent.
     ///
     /// Available only for scheduled notifications.
-    pub send_at: Option<DateTime<Utc>>,
+    pub send_at: Option<Timestamp>,
 }
 
 /// The parameters to list the notifications of a project.
