@@ -1,0 +1,38 @@
+[package]
+name = "pushpad"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+description = "Pushpad API client: send web push notifications and manage subscriptions, projects and senders"
+license = "MIT"
+repository = "https://github.com/pushpad/pushpad-rust"
+homepage = "https://pushpad.xyz"
+documentation = "https://docs.rs/pushpad"
+readme = "README.md"
+keywords = ["pushpad", "web-push", "push-notifications", "notifications", "api"]
+categories = ["api-bindings", "web-programming::http-client"]
+exclude = [".context/", ".devcontainer/", ".github/"]
+
+[features]
+default = ["rustls"]
+# Use rustls for TLS (default).
+rustls = ["reqwest/rustls"]
+# Use the platform's native TLS implementation (OpenSSL, Secure Transport, SChannel).
+native-tls = ["reqwest/native-tls"]
+
+[dependencies]
+chrono = { version = "0.4.42", default-features = false, features = ["clock", "serde", "std"] }
+hmac = "0.13"
+reqwest = { version = "0.13", default-features = false, features = ["charset", "http2", "json", "query", "system-proxy"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+sha2 = "0.11"
+thiserror = "2.0"
+url = "2.5"
+
+[dev-dependencies]
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+wiremock = "0.6"
+
+[package.metadata.docs.rs]
+all-features = true
