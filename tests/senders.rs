@@ -31,7 +31,8 @@ async fn create_with_existing_vapid_keys() {
     .mount(&server)
     .await;
 
-    let params = SenderCreateParams::new("My Sender")
+    let params = SenderCreateParams::new()
+        .name("My Sender")
         .vapid_private_key("-----BEGIN EC PRIVATE KEY----- ...")
         .vapid_public_key("-----BEGIN PUBLIC KEY----- ...");
     let sender = client.senders().create(&params).await.unwrap();
@@ -51,7 +52,7 @@ async fn create_with_only_the_name() {
 
     let sender = client
         .senders()
-        .create(&SenderCreateParams::new("My Sender"))
+        .create(&SenderCreateParams::new().name("My Sender"))
         .await
         .unwrap();
 
@@ -62,7 +63,7 @@ async fn create_with_only_the_name() {
 async fn create_returns_validation_errors() {
     let (server, client) = setup().await;
 
-    api_with_body("POST", "/senders", json!({ "name": "" }))
+    api_with_body("POST", "/senders", json!({}))
         .respond_with(ResponseTemplate::new(422))
         .expect(1)
         .mount(&server)
@@ -70,7 +71,7 @@ async fn create_returns_validation_errors() {
 
     let err = client
         .senders()
-        .create(&SenderCreateParams::new(""))
+        .create(&SenderCreateParams::new())
         .await
         .unwrap_err();
 

@@ -77,7 +77,8 @@ pub struct Notification {
 /// ```
 /// use pushpad::NotificationAction;
 ///
-/// let action = NotificationAction::new("My Button 1")
+/// let action = NotificationAction::new()
+///     .title("My Button 1")
 ///     .target_url("https://example.com/button-link")
 ///     .icon("https://example.com/assets/button-icon.png")
 ///     .action("myActionName");
@@ -99,12 +100,16 @@ pub struct NotificationAction {
 }
 
 impl NotificationAction {
-    /// Creates an action button with the given label.
-    pub fn new(title: impl Into<String>) -> Self {
-        Self {
-            title: title.into(),
-            ..Self::default()
-        }
+    /// Creates an empty action button: use the setters to set the fields (the title is required).
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// Sets the label of the action button (required).
+    #[must_use]
+    pub fn title(mut self, title: impl Into<String>) -> Self {
+        self.title = title.into();
+        self
     }
 
     setters! {
@@ -125,7 +130,8 @@ impl NotificationAction {
 /// ```
 /// use pushpad::NotificationCreateParams;
 ///
-/// let params = NotificationCreateParams::new("Hello world!")
+/// let params = NotificationCreateParams::new()
+///     .body("Hello world!")
 ///     .title("Website Name")
 ///     .target_url("https://example.com")
 ///     .uids(["user1", "user2"]);
@@ -133,7 +139,8 @@ impl NotificationAction {
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
 pub struct NotificationCreateParams {
     /// The main text of the push notification (required).
-    pub body: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub body: Option<String>,
     /// The title of the notification (defaults to the project name).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub title: Option<String>,
@@ -185,15 +192,14 @@ pub struct NotificationCreateParams {
 }
 
 impl NotificationCreateParams {
-    /// Creates the parameters for a notification with the given body (the main content).
-    pub fn new(body: impl Into<String>) -> Self {
-        Self {
-            body: body.into(),
-            ..Self::default()
-        }
+    /// Creates empty parameters: use the setters to set the fields (the body is required).
+    pub fn new() -> Self {
+        Self::default()
     }
 
     setters! {
+        /// Sets the main text of the push notification (required).
+        string body;
         /// Sets the title of the notification (defaults to the project name).
         string title;
         /// Sets the link opened on notification click (defaults to the project website).

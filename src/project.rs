@@ -36,17 +36,23 @@ pub struct Project {
 /// ```
 /// use pushpad::ProjectCreateParams;
 ///
-/// let params = ProjectCreateParams::new(98765, "My Project", "https://example.com")
+/// let params = ProjectCreateParams::new()
+///     .sender_id(98765)
+///     .name("My Project")
+///     .website("https://example.com")
 ///     .notifications_ttl(604800);
 /// ```
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
 pub struct ProjectCreateParams {
     /// The ID of the sender associated with the project (required).
-    pub sender_id: u64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub sender_id: Option<u64>,
     /// The human-readable name of the project (required).
-    pub name: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
     /// The URL of the project (required).
-    pub website: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub website: Option<String>,
     /// The default icon for notifications.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub icon_url: Option<String>,
@@ -65,18 +71,19 @@ pub struct ProjectCreateParams {
 }
 
 impl ProjectCreateParams {
-    /// Creates the parameters for a project with the required attributes:
-    /// the sender ID, the name and the website.
-    pub fn new(sender_id: u64, name: impl Into<String>, website: impl Into<String>) -> Self {
-        Self {
-            sender_id,
-            name: name.into(),
-            website: website.into(),
-            ..Self::default()
-        }
+    /// Creates empty parameters: use the setters to set the fields
+    /// (the sender ID, the name and the website are required).
+    pub fn new() -> Self {
+        Self::default()
     }
 
     setters! {
+        /// Sets the ID of the sender associated with the project (required).
+        value sender_id: u64;
+        /// Sets the human-readable name of the project (required).
+        string name;
+        /// Sets the URL of the project (required).
+        string website;
         /// Sets the default icon for notifications.
         string icon_url;
         /// Sets the default badge (small icon displayed in the status bar) for notifications.

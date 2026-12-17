@@ -35,14 +35,16 @@ pub struct Subscription {
 /// ```
 /// use pushpad::SubscriptionCreateParams;
 ///
-/// let params = SubscriptionCreateParams::new("https://example.com/push/f7Q1Eyf7EyfAb1")
+/// let params = SubscriptionCreateParams::new()
+///     .endpoint("https://example.com/push/f7Q1Eyf7EyfAb1")
 ///     .uid("user1")
 ///     .tags(["tag1", "tag2"]);
 /// ```
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
 pub struct SubscriptionCreateParams {
     /// The push endpoint of the browser (required).
-    pub endpoint: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub endpoint: Option<String>,
     /// The `p256dh` key of the push subscription.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub p256dh: Option<String>,
@@ -58,15 +60,14 @@ pub struct SubscriptionCreateParams {
 }
 
 impl SubscriptionCreateParams {
-    /// Creates the parameters for a subscription with the given push endpoint.
-    pub fn new(endpoint: impl Into<String>) -> Self {
-        Self {
-            endpoint: endpoint.into(),
-            ..Self::default()
-        }
+    /// Creates empty parameters: use the setters to set the fields (the endpoint is required).
+    pub fn new() -> Self {
+        Self::default()
     }
 
     setters! {
+        /// Sets the push endpoint of the browser (required).
+        string endpoint;
         /// Sets the `p256dh` key of the push subscription.
         string p256dh;
         /// Sets the `auth` secret of the push subscription.

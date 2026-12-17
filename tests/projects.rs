@@ -44,7 +44,10 @@ async fn create_sends_all_the_fields() {
     .mount(&server)
     .await;
 
-    let params = ProjectCreateParams::new(98765, "My Project", "https://example.com")
+    let params = ProjectCreateParams::new()
+        .sender_id(98765)
+        .name("My Project")
+        .website("https://example.com")
         .icon_url("https://example.com/icon.png")
         .badge_url("https://example.com/badge.png")
         .notifications_ttl(604800)
@@ -86,11 +89,12 @@ async fn create_with_only_the_required_fields() {
 
     let project = client
         .projects()
-        .create(&ProjectCreateParams::new(
-            98765,
-            "My Project",
-            "https://example.com",
-        ))
+        .create(
+            &ProjectCreateParams::new()
+                .sender_id(98765)
+                .name("My Project")
+                .website("https://example.com"),
+        )
         .await
         .unwrap();
 
@@ -116,7 +120,12 @@ async fn create_does_not_require_a_project_id() {
 
     client
         .projects()
-        .create(&ProjectCreateParams::new(1, "A", "https://a.example.com"))
+        .create(
+            &ProjectCreateParams::new()
+                .sender_id(1)
+                .name("A")
+                .website("https://a.example.com"),
+        )
         .await
         .unwrap();
 }

@@ -37,7 +37,8 @@ fn assert_notification_fixture(n: &Notification, id: u64) {
     assert_eq!(
         n.actions,
         vec![
-            NotificationAction::new("A button")
+            NotificationAction::new()
+                .title("A button")
                 .target_url("https://example.com/button-link")
                 .icon("https://example.com/assets/button-icon.png")
                 .action("myActionName")
@@ -103,7 +104,8 @@ async fn create_sends_all_the_fields() {
     .mount(&server)
     .await;
 
-    let params = NotificationCreateParams::new("Hello world!")
+    let params = NotificationCreateParams::new()
+        .body("Hello world!")
         .title("Website Name")
         .target_url("https://example.com")
         .icon_url("https://example.com/assets/icon.png")
@@ -115,11 +117,12 @@ async fn create_sends_all_the_fields() {
         .urgent(false)
         .custom_data("123")
         .actions([
-            NotificationAction::new("My Button 1")
+            NotificationAction::new()
+                .title("My Button 1")
                 .target_url("https://example.com/button-link")
                 .icon("https://example.com/assets/button-icon.png")
                 .action("myActionName"),
-            NotificationAction::new("My Button 2"),
+            NotificationAction::new().title("My Button 2"),
         ])
         .starred(true)
         .send_at(time("2026-12-25T00:00:00Z"))
@@ -151,7 +154,7 @@ async fn create_with_only_the_body() {
 
     let res = client
         .notifications()
-        .create(&NotificationCreateParams::new("Hello"))
+        .create(&NotificationCreateParams::new().body("Hello"))
         .await
         .unwrap();
 
@@ -176,7 +179,7 @@ async fn create_with_struct_literal_params() {
     .await;
 
     let params = NotificationCreateParams {
-        body: "Hello".into(),
+        body: Some("Hello".into()),
         title: Some("Title".into()),
         ttl: Some(60),
         ..Default::default()
@@ -206,7 +209,11 @@ async fn create_with_empty_uids_sends_an_empty_array() {
 
     let res = client
         .notifications()
-        .create(&NotificationCreateParams::new("Hello").uids(Vec::<String>::new()))
+        .create(
+            &NotificationCreateParams::new()
+                .body("Hello")
+                .uids(Vec::<String>::new()),
+        )
         .await
         .unwrap();
 
@@ -237,7 +244,8 @@ async fn create_scheduled_notification() {
     let res = client
         .notifications()
         .create(
-            &NotificationCreateParams::new("This notification will be sent after 60 seconds")
+            &NotificationCreateParams::new()
+                .body("This notification will be sent after 60 seconds")
                 .send_at(send_at),
         )
         .await
@@ -265,7 +273,7 @@ async fn send_is_an_alias_of_create() {
 
     let res = client
         .notifications()
-        .send(&NotificationCreateParams::new("Hello"))
+        .send(&NotificationCreateParams::new().body("Hello"))
         .await
         .unwrap();
 
@@ -289,7 +297,7 @@ async fn create_for_another_project() {
     let res = client
         .notifications()
         .for_project(456)
-        .create(&NotificationCreateParams::new("Hello"))
+        .create(&NotificationCreateParams::new().body("Hello"))
         .await
         .unwrap();
 
@@ -303,7 +311,7 @@ async fn create_without_project_id_returns_an_error() {
 
     let err = client
         .notifications()
-        .create(&NotificationCreateParams::new("Hello"))
+        .create(&NotificationCreateParams::new().body("Hello"))
         .await
         .unwrap_err();
 
@@ -315,7 +323,7 @@ async fn create_without_project_id_returns_an_error() {
 async fn create_returns_validation_errors() {
     let (server, client) = setup().await;
 
-    api_with_body("POST", "/projects/123/notifications", json!({ "body": "" }))
+    api_with_body("POST", "/projects/123/notifications", json!({}))
         .respond_with(
             ResponseTemplate::new(422)
                 .set_body_json(json!({ "errors": { "body": ["can't be blank"] } })),
@@ -326,7 +334,7 @@ async fn create_returns_validation_errors() {
 
     let err = client
         .notifications()
-        .create(&NotificationCreateParams::new(""))
+        .create(&NotificationCreateParams::new())
         .await
         .unwrap_err();
 

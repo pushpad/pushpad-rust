@@ -50,7 +50,7 @@ let client = Client::builder("AUTH_TOKEN").project_id(123).build()?;
 let res = client
     .notifications()
     .for_project(123)
-    .create(&NotificationCreateParams::new("Your message"))
+    .create(&NotificationCreateParams::new().body("Your message"))
     .await?;
 
 let notifications = client
@@ -78,8 +78,10 @@ println!("User ID Signature: {s}");
 Use `client.notifications().create()` (or the `send()` alias) to create and send a notification:
 
 ```rust
-// required, the main content of the notification
-let n = NotificationCreateParams::new("Hello world!")
+let n = NotificationCreateParams::new()
+    // required, the main content of the notification
+    .body("Hello world!")
+
     // optional, the title of the notification (defaults to your project name)
     .title("Website Name")
 
@@ -114,7 +116,8 @@ let n = NotificationCreateParams::new("Hello world!")
     // optional, add some action buttons to the notification
     // see https://pushpad.xyz/docs/action_buttons
     .actions([
-        NotificationAction::new("My Button 1")
+        NotificationAction::new()
+            .title("My Button 1") // required
             .target_url("https://example.com/button-link") // optional
             .icon("https://example.com/assets/button-icon.png") // optional
             .action("myActionName"), // optional
@@ -137,41 +140,47 @@ let res = client.notifications().create(&n).await?;
 // You can use UIDs and Tags for sending the notification only to a specific audience...
 
 // deliver to a user
-let n = NotificationCreateParams::new("Hi user1")
+let n = NotificationCreateParams::new()
+    .body("Hi user1")
     .uids(["user1"]);
 let res = client.notifications().create(&n).await?;
 
 // deliver to a group of users
-let n = NotificationCreateParams::new("Hi users")
+let n = NotificationCreateParams::new()
+    .body("Hi users")
     .uids(["user1", "user2", "user3"]);
 let res = client.notifications().create(&n).await?;
 
 // deliver to some users only if they have a given preference
 // e.g. only "users" who have a interested in "events" will be reached
-let n = NotificationCreateParams::new("New event")
+let n = NotificationCreateParams::new()
+    .body("New event")
     .uids(["user1", "user2"])
     .tags(["events"]);
 let res = client.notifications().create(&n).await?;
 
 // deliver to segments
 // e.g. any subscriber that has the tag "segment1" OR "segment2"
-let n = NotificationCreateParams::new("Example")
+let n = NotificationCreateParams::new()
+    .body("Example")
     .tags(["segment1", "segment2"]);
 let res = client.notifications().create(&n).await?;
 
 // you can use boolean expressions
 // they can include parentheses and the operators !, &&, || (from highest to lowest precedence)
 // https://pushpad.xyz/docs/tags
-let n = NotificationCreateParams::new("Example")
+let n = NotificationCreateParams::new()
+    .body("Example")
     .tags(["zip_code:28865 && !optout:local_events || friend_of:Organizer123"]);
 let res = client.notifications().create(&n).await?;
 
-let n = NotificationCreateParams::new("Example")
+let n = NotificationCreateParams::new()
+    .body("Example")
     .tags(["tag1 && tag2", "tag3"]); // equal to 'tag1 && tag2 || tag3'
 let res = client.notifications().create(&n).await?;
 
 // deliver to everyone
-let n = NotificationCreateParams::new("Hello everybody");
+let n = NotificationCreateParams::new().body("Hello everybody");
 let res = client.notifications().create(&n).await?;
 ```
 
@@ -264,7 +273,8 @@ let send_at = Timestamp::now() + SignedDuration::from_secs(60);
 let scheduled = client
     .notifications()
     .create(
-        &NotificationCreateParams::new("This notification will be sent after 60 seconds")
+        &NotificationCreateParams::new()
+            .body("This notification will be sent after 60 seconds")
             .send_at(send_at),
     )
     .await?;
@@ -403,7 +413,8 @@ If you need to [import](https://pushpad.xyz/docs/import) some existing push subs
 let created_subscription = client
     .subscriptions()
     .create(
-        &SubscriptionCreateParams::new("https://example.com/push/f7Q1Eyf7EyfAb1")
+        &SubscriptionCreateParams::new()
+            .endpoint("https://example.com/push/f7Q1Eyf7EyfAb1")
             .p256dh("BCQVDTlYWdl05lal3lG5SKr3VxTrEWpZErbkxWrzknHrIKFwihDoZpc_2sH6Sh08h-CacUYI-H8gW4jH-uMYZQ4=")
             .auth("cdKMlhgVeSPzCXZ3V7FtgQ==")
             .uid("exampleUid")
@@ -432,8 +443,11 @@ Projects are usually created manually from the Pushpad dashboard. However you ca
 let created_project = client
     .projects()
     .create(
-        // required attributes: sender ID, name and website
-        &ProjectCreateParams::new(123, "My project", "https://example.com")
+        &ProjectCreateParams::new()
+            // required attributes
+            .sender_id(123)
+            .name("My project")
+            .website("https://example.com")
             // optional configurations
             .icon_url("https://example.com/icon.png")
             .badge_url("https://example.com/badge.png")
@@ -473,8 +487,9 @@ Senders are usually created manually from the Pushpad dashboard. However you can
 let created_sender = client
     .senders()
     .create(
-        // required attributes
-        &SenderCreateParams::new("My sender")
+        &SenderCreateParams::new()
+            // required attributes
+            .name("My sender")
             // optional configurations
             // do not include these fields if you want to generate them automatically
             .vapid_private_key("-----BEGIN EC PRIVATE KEY----- ...")
@@ -509,7 +524,7 @@ client.senders().delete(existing_sender.id).await?;
 API requests can return errors, described by a `pushpad::Error::Api` that exposes the HTTP status code and response body. Network issues and other errors return the other variants of `pushpad::Error`.
 
 ```rust
-let n = NotificationCreateParams::new("Hello");
+let n = NotificationCreateParams::new().body("Hello");
 match client.notifications().create(&n).await {
     Ok(res) => println!("{}", res.id),
     Err(pushpad::Error::Api(api_err)) => { // HTTP error from the API

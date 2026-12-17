@@ -25,7 +25,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
 
     let client = Client::builder(auth_token).project_id(project_id).build()?;
 
-    let mut params = NotificationCreateParams::new(body);
+    let mut params = NotificationCreateParams::new().body(body);
     if !uids.is_empty() {
         params = params.uids(uids);
     }

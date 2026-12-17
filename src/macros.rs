@@ -1,4 +1,4 @@
-/// Generates chainable setters for the optional fields of a params struct.
+/// Generates chainable setters for the `Option` fields of a params struct.
 ///
 /// - `string field;` takes `impl Into<String>` and sets `Some(value.into())`
 /// - `strings field;` takes any iterable of `impl Into<String>` and sets `Some(Vec<String>)`

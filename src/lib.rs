@@ -19,7 +19,11 @@
 //! // send a notification to some users
 //! let res = client
 //!     .notifications()
-//!     .create(&NotificationCreateParams::new("Hello world!").uids(["user1", "user2"]))
+//!     .create(
+//!         &NotificationCreateParams::new()
+//!             .body("Hello world!")
+//!             .uids(["user1", "user2"]),
+//!     )
 //!     .await?;
 //! println!("Notification {} sent to {:?} devices", res.id, res.scheduled);
 //!

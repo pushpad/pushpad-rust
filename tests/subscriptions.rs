@@ -45,7 +45,7 @@ async fn create_sends_all_the_fields() {
     .mount(&server)
     .await;
 
-    let params = SubscriptionCreateParams::new("https://example.com/push/f7Q1Eyf7EyfAb1")
+    let params = SubscriptionCreateParams::new().endpoint("https://example.com/push/f7Q1Eyf7EyfAb1")
         .p256dh("BCQVDTlYWdl05lal3lG5SKr3VxTrEWpZErbkxWrzknHrIKFwihDoZpc_2sH6Sh08h-CacUYI-H8gW4jH-uMYZQ4=")
         .auth("cdKMlhgVeSPzCXZ3V7FtgQ==")
         .uid("user1")
@@ -81,9 +81,7 @@ async fn create_with_only_the_endpoint() {
 
     let subscription = client
         .subscriptions()
-        .create(&SubscriptionCreateParams::new(
-            "https://example.com/push/abc",
-        ))
+        .create(&SubscriptionCreateParams::new().endpoint("https://example.com/push/abc"))
         .await
         .unwrap();
 
@@ -111,7 +109,7 @@ async fn create_returns_validation_errors() {
 
     let err = client
         .subscriptions()
-        .create(&SubscriptionCreateParams::new("invalid"))
+        .create(&SubscriptionCreateParams::new().endpoint("invalid"))
         .await
         .unwrap_err();
 
@@ -443,9 +441,7 @@ async fn all_methods_require_a_project_id() {
 
     let errors = [
         subscriptions
-            .create(&SubscriptionCreateParams::new(
-                "https://example.com/push/abc",
-            ))
+            .create(&SubscriptionCreateParams::new().endpoint("https://example.com/push/abc"))
             .await
             .unwrap_err(),
         subscriptions

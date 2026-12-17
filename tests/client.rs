@@ -266,7 +266,8 @@ fn debug_output_does_not_leak_secrets() {
         assert!(output.contains("123"), "{output}");
     }
 
-    let params = SenderCreateParams::new("My Sender")
+    let params = SenderCreateParams::new()
+        .name("My Sender")
         .vapid_private_key("secret-private-key")
         .vapid_public_key("public-key");
     let params_debug = format!("{params:?}");
@@ -303,7 +304,7 @@ fn client_and_futures_can_be_shared_between_threads() {
     assert_send_sync::<ApiError>();
 
     let client = Client::new(AUTH_TOKEN);
-    let params = NotificationCreateParams::new("Hello");
+    let params = NotificationCreateParams::new().body("Hello");
     let future = client.notifications().create(&params);
     assert_send(&future);
 

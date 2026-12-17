@@ -38,7 +38,7 @@ const USER_AGENT_VALUE: &str = concat!("pushpad-rust/", env!("CARGO_PKG_VERSION"
 ///
 /// let res = client
 ///     .notifications()
-///     .create(&NotificationCreateParams::new("Hello world!"))
+///     .create(&NotificationCreateParams::new().body("Hello world!"))
 ///     .await?;
 ///
 /// println!("Notification {} created", res.id);

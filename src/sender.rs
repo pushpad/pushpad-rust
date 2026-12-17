@@ -44,10 +44,17 @@ impl fmt::Debug for Sender {
 ///
 /// Do not set the VAPID keys if you want them to be generated automatically.
 /// The [`Debug`] output doesn't include the private key, so that it isn't leaked in logs.
+///
+/// ```
+/// use pushpad::SenderCreateParams;
+///
+/// let params = SenderCreateParams::new().name("My Sender");
+/// ```
 #[derive(Clone, Default, PartialEq, Eq, Serialize)]
 pub struct SenderCreateParams {
     /// The human-readable name of the sender (required).
-    pub name: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
     /// The VAPID private key (PEM), to import an existing key.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub vapid_private_key: Option<String>,
@@ -57,15 +64,14 @@ pub struct SenderCreateParams {
 }
 
 impl SenderCreateParams {
-    /// Creates the parameters for a sender with the given name.
-    pub fn new(name: impl Into<String>) -> Self {
-        Self {
-            name: name.into(),
-            ..Self::default()
-        }
+    /// Creates empty parameters: use the setters to set the fields (the name is required).
+    pub fn new() -> Self {
+        Self::default()
     }
 
     setters! {
+        /// Sets the human-readable name of the sender (required).
+        string name;
         /// Sets the VAPID private key (PEM), to import an existing key.
         string vapid_private_key;
         /// Sets the VAPID public key (PEM), to import an existing key.
